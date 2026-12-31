@@ -172,7 +172,7 @@ uint16 zclCommissioning_event_loop(uint8 task_id, uint16 events) {
 
 static void zclCommissioning_BindNotification(bdbBindNotificationData_t *data) {
     HalLedSet(HAL_LED_1, HAL_LED_MODE_BLINK);
-    LREP("Recieved bind request clusterId=0x%X dstAddr=0x%X ep=%d\r\n", data->clusterId, data->dstAddr, data->ep);
+    LREP("Recieved bind request clusterId=0x%X dstAddr=0x%X ep=0x%X\r\n", data->clusterId, data->dstAddr, data->ep);
     uint16 maxEntries = 0, usedEntries = 0;
     bindCapacity(&maxEntries, &usedEntries);
     LREP("bindCapacity %d %usedEntries %d \r\n", maxEntries, usedEntries);
