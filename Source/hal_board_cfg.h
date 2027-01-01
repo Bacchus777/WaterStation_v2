@@ -461,47 +461,47 @@ extern void MAC_RfFrontendSetup(void);
 #define HAL_KEY_SW_4_ICTLBIT  BV(4) /* P0IEN - P0.4 enable/disable bit */
 #define HAL_KEY_SW_4_PXIFG    P0IFG /* Interrupt flag at source */
 
-/////////////////////// SW5 (water leak sensor) ///////////////////////
+/////////////////////// SW7 (water leak sensor) ///////////////////////
 
-/* SW5 (leak) is at P2.1 */
-#define HAL_KEY_SW_5_PORT   P2
-#define HAL_KEY_SW_5_SBIT   P2_1
-#define HAL_KEY_SW_5_BIT    BV(1)
-#define HAL_KEY_SW_5_SEL    P2SEL
-#define HAL_KEY_SW_5_DIR    P2DIR
-#define HAL_KEY_SW_5_POLARITY      ACTIVE_LOW
-
-/* edge interrupt */
-#define HAL_KEY_SW_5_EDGEBIT  BV(3)
-#define HAL_KEY_SW_5_EDGE     HAL_KEY_FALLING_EDGE
-
-/* SW_5 interrupts */
-#define HAL_KEY_SW_5_IEN      IEN2  /* CPU interrupt mask register */
-#define HAL_KEY_SW_5_IENBIT   BV(1) /* Mask bit for all of Port_2 */
-#define HAL_KEY_SW_5_ICTL     P2IEN /* Port Interrupt Control register */
-#define HAL_KEY_SW_5_ICTLBIT  BV(1) /* P2IEN - P2.1 enable/disable bit */
-#define HAL_KEY_SW_5_PXIFG    P2IFG /* Interrupt flag at source */
-
-/////////////////////// SW6 (tank water level sensor) ///////////////////////
-
-/* SW6 (empty) is at P2.2 */
-#define HAL_KEY_SW_6_PORT   P2
-#define HAL_KEY_SW_6_SBIT   P2_2
-#define HAL_KEY_SW_6_BIT    BV(2)
-#define HAL_KEY_SW_6_SEL    P2SEL
-#define HAL_KEY_SW_6_DIR    P2DIR
-#define HAL_KEY_SW_6_POLARITY      ACTIVE_LOW
+/* SW7 (leak) is at P2.1 */
+#define HAL_KEY_SW_7_PORT   P2
+#define HAL_KEY_SW_7_SBIT   P2_1
+#define HAL_KEY_SW_7_BIT    BV(1)
+#define HAL_KEY_SW_7_SEL    P2SEL
+#define HAL_KEY_SW_7_DIR    P2DIR
+#define HAL_KEY_SW_7_POLARITY      ACTIVE_LOW
 
 /* edge interrupt */
-#define HAL_KEY_SW_6_EDGEBIT  BV(3)
-#define HAL_KEY_SW_6_EDGE     HAL_KEY_FALLING_EDGE
+#define HAL_KEY_SW_7_EDGEBIT  BV(3)
+#define HAL_KEY_SW_7_EDGE     HAL_KEY_FALLING_EDGE
 
-/* SW_6 interrupts */
-#define HAL_KEY_SW_6_IEN      IEN2  /* CPU interrupt mask register */
-#define HAL_KEY_SW_6_IENBIT   BV(1) /* Mask bit for all of Port_2 */
-#define HAL_KEY_SW_6_ICTL     P2IEN /* Port Interrupt Control register */
-#define HAL_KEY_SW_6_ICTLBIT  BV(2) /* P2IEN - P2.2 enable/disable bit */
-#define HAL_KEY_SW_6_PXIFG    P2IFG /* Interrupt flag at source */
+/* SW_7 interrupts */
+#define HAL_KEY_SW_7_IEN      IEN2  /* CPU interrupt mask register */
+#define HAL_KEY_SW_7_IENBIT   BV(1) /* Mask bit for all of Port_2 */
+#define HAL_KEY_SW_7_ICTL     P2IEN /* Port Interrupt Control register */
+#define HAL_KEY_SW_7_ICTLBIT  BV(1) /* P2IEN - P2.1 enable/disable bit */
+#define HAL_KEY_SW_7_PXIFG    P2IFG /* Interrupt flag at source */
+
+/////////////////////// SW8 (tank water level sensor) ///////////////////////
+
+/* SW8 (empty) is at P2.2 */
+#define HAL_KEY_SW_8_PORT   P2
+#define HAL_KEY_SW_8_SBIT   P2_2
+#define HAL_KEY_SW_8_BIT    BV(2)
+#define HAL_KEY_SW_8_SEL    P2SEL
+#define HAL_KEY_SW_8_DIR    P2DIR
+#define HAL_KEY_SW_8_POLARITY      ACTIVE_LOW
+
+/* edge interrupt */
+#define HAL_KEY_SW_8_EDGEBIT  BV(3)
+#define HAL_KEY_SW_8_EDGE     HAL_KEY_FALLING_EDGE
+
+/* SW_8 interrupts */
+#define HAL_KEY_SW_8_IEN      IEN2  /* CPU interrupt mask register */
+#define HAL_KEY_SW_8_IENBIT   BV(1) /* Mask bit for all of Port_2 */
+#define HAL_KEY_SW_8_ICTL     P2IEN /* Port Interrupt Control register */
+#define HAL_KEY_SW_8_ICTLBIT  BV(2) /* P2IEN - P2.2 enable/disable bit */
+#define HAL_KEY_SW_8_PXIFG    P2IFG /* Interrupt flag at source */
 
 #else
 
@@ -704,8 +704,15 @@ extern void MAC_RfFrontendSetup(void);
 #define HAL_PUSH_BUTTON2()        (HAL_KEY_SW_2_POLARITY (HAL_KEY_SW_2_SBIT))
 #define HAL_PUSH_BUTTON3()        (HAL_KEY_SW_3_POLARITY (HAL_KEY_SW_3_SBIT))
 #define HAL_PUSH_BUTTON4()        (HAL_KEY_SW_4_POLARITY (HAL_KEY_SW_4_SBIT))
+#if defined(HAL_BOARD_NEW_DESIGN)
+#define HAL_PUSH_BUTTON5()        (0)
+#define HAL_PUSH_BUTTON6()        (0)
+#define HAL_PUSH_BUTTON7()        (HAL_KEY_SW_7_POLARITY (HAL_KEY_SW_7_SBIT))
+#define HAL_PUSH_BUTTON8()        (HAL_KEY_SW_8_POLARITY (HAL_KEY_SW_8_SBIT))
+#else
 #define HAL_PUSH_BUTTON5()        (HAL_KEY_SW_5_POLARITY (HAL_KEY_SW_5_SBIT))
 #define HAL_PUSH_BUTTON6()        (HAL_KEY_SW_6_POLARITY (HAL_KEY_SW_6_SBIT))
+#endif
 
 /* ----------- LED's ---------- */
 #define HAL_TURN_OFF_LED1()       st( LED1_SBIT = LED1_POLARITY (0); )

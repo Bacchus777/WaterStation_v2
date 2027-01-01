@@ -76,6 +76,7 @@ extern "C"
 #define HAL_KEY_SW_5 0x10  
 #define HAL_KEY_SW_6 0x20  
 #define HAL_KEY_SW_7 0x40  
+#define HAL_KEY_SW_8 0x80  
 
 /* Joystick */
 #define HAL_KEY_UP     0x01  // Joystick up

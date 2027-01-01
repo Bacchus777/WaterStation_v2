@@ -187,11 +187,11 @@ void HalKeyInit( void )
   HAL_KEY_SW_4_SEL &= ~(HAL_KEY_SW_4_BIT);    /* Set pin function to GPIO */
   HAL_KEY_SW_4_DIR &= ~(HAL_KEY_SW_4_BIT);    /* Set pin direction to Input */
 
-  HAL_KEY_SW_5_SEL &= ~(HAL_KEY_SW_5_BIT);    /* Set pin function to GPIO */
-  HAL_KEY_SW_5_DIR &= ~(HAL_KEY_SW_5_BIT);    /* Set pin direction to Input */
+  HAL_KEY_SW_7_SEL &= ~(HAL_KEY_SW_7_BIT);    /* Set pin function to GPIO */
+  HAL_KEY_SW_7_DIR &= ~(HAL_KEY_SW_7_BIT);    /* Set pin direction to Input */
 
-  HAL_KEY_SW_6_SEL &= ~(HAL_KEY_SW_6_BIT);    /* Set pin function to GPIO */
-  HAL_KEY_SW_6_DIR &= ~(HAL_KEY_SW_6_BIT);    /* Set pin direction to Input */
+  HAL_KEY_SW_8_SEL &= ~(HAL_KEY_SW_8_BIT);    /* Set pin function to GPIO */
+  HAL_KEY_SW_8_DIR &= ~(HAL_KEY_SW_8_BIT);    /* Set pin direction to Input */
 
   /* Initialize callback function */
 //  pHalKeyProcessFunction  = NULL;
@@ -278,10 +278,10 @@ void HalKeyConfig (bool interruptEnable, halKeyCBack_t cback)
     HAL_KEY_SW_3_IEN &= ~(HAL_KEY_SW_3_IENBIT);   /* Clear interrupt enable bit */
     HAL_KEY_SW_4_ICTL &= ~(HAL_KEY_SW_4_ICTLBIT); /* don't generate interrupt */
     HAL_KEY_SW_4_IEN &= ~(HAL_KEY_SW_4_IENBIT);   /* Clear interrupt enable bit */
-    HAL_KEY_SW_5_ICTL &= ~(HAL_KEY_SW_5_ICTLBIT); /* don't generate interrupt */
-    HAL_KEY_SW_5_IEN &= ~(HAL_KEY_SW_5_IENBIT);   /* Clear interrupt enable bit */
-    HAL_KEY_SW_6_ICTL &= ~(HAL_KEY_SW_6_ICTLBIT); /* don't generate interrupt */
-    HAL_KEY_SW_6_IEN &= ~(HAL_KEY_SW_6_IENBIT);   /* Clear interrupt enable bit */
+    HAL_KEY_SW_7_ICTL &= ~(HAL_KEY_SW_7_ICTLBIT); /* don't generate interrupt */
+    HAL_KEY_SW_7_IEN &= ~(HAL_KEY_SW_7_IENBIT);   /* Clear interrupt enable bit */
+    HAL_KEY_SW_8_ICTL &= ~(HAL_KEY_SW_8_ICTLBIT); /* don't generate interrupt */
+    HAL_KEY_SW_8_IEN &= ~(HAL_KEY_SW_8_IENBIT);   /* Clear interrupt enable bit */
 //    osal_set_event(Hal_TaskID, HAL_KEY_EVENT);
    osal_start_timerEx (Hal_TaskID, HAL_KEY_EVENT, HAL_KEY_POLLING_VALUE);    /* Kick off polling */
    }
@@ -307,14 +307,39 @@ uint8 HalKeyRead ( void )
 
   if (HAL_PUSH_BUTTON1())
   {
+    keys |= HAL_KEY_SW_1;
+  }
+
+  if (HAL_PUSH_BUTTON2())
+  {
     keys |= HAL_KEY_SW_2;
   }
 
-  if ((HAL_KEY_JOY_MOVE_PORT & HAL_KEY_JOY_MOVE_BIT))  /* Key is active low */
+  if (HAL_PUSH_BUTTON3())
   {
-    keys |= halGetJoyKeyInput();
+    keys |= HAL_KEY_SW_3;
   }
 
+  if (HAL_PUSH_BUTTON4())
+  {
+    keys |= HAL_KEY_SW_4;
+  }
+
+  if (HAL_PUSH_BUTTON7())
+  {
+    keys |= HAL_KEY_SW_7;
+  }
+
+  if (HAL_PUSH_BUTTON8())
+  {
+    keys |= HAL_KEY_SW_8;
+  }
+//
+//  if ((HAL_KEY_JOY_MOVE_PORT & HAL_KEY_JOY_MOVE_BIT))  /* Key is active low */
+//  {
+//    keys |= halGetJoyKeyInput();
+//  }
+//
   return keys;
 }
 
@@ -333,7 +358,6 @@ void HalKeyPoll (void)
 //  LREP("HalKeyPoll\r\n");
   uint8 keys = 0;
 
-
   if (HAL_PUSH_BUTTON1())
   {
     keys |= HAL_KEY_SW_1;
@@ -343,38 +367,51 @@ void HalKeyPoll (void)
   {
     keys |= HAL_KEY_SW_2;
   }
-  
+
   if (HAL_PUSH_BUTTON3())
   {
     keys |= HAL_KEY_SW_3;
   }
-  
+
   if (HAL_PUSH_BUTTON4())
   {
     keys |= HAL_KEY_SW_4;
   }
-  
-  if (HAL_PUSH_BUTTON5())
-  {
-    keys |= HAL_KEY_SW_5;
-  }
-  
-  if (HAL_PUSH_BUTTON6())
-  {
-    keys |= HAL_KEY_SW_6;
-  }
-  
-  if (keys == halKeySavedKeys)
-    {
-      /* Exit - since no keys have changed */
-      return;
-    }
 
-  LREP("keys = %X\r\n", keys);
+  if (HAL_PUSH_BUTTON7())
+  {
+    keys |= HAL_KEY_SW_7;
+  }
+
+  if (HAL_PUSH_BUTTON8())
+  {
+    keys |= HAL_KEY_SW_8;
+  }
+
+  if (keys == halKeySavedKeys)
+  {
+    return;
+  }
+
+  uint8 changed = keys ^ halKeySavedKeys;
 
   halKeySavedKeys = keys;
 
-  OnBoard_SendKeys(keys, HAL_KEY_STATE_NORMAL);
+  uint8 pressed = changed & keys;
+
+  if (pressed)
+  {
+    LREP("keys press = %X\r\n", pressed);
+    OnBoard_SendKeys(pressed, HAL_KEY_PRESS);
+  }
+
+  uint8 released = changed & ~keys;
+
+  if (released)
+  {
+    LREP("keys release = %X\r\n", released);
+    OnBoard_SendKeys(released, HAL_KEY_RELEASE);
+  }
 
 }
 

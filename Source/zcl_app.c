@@ -220,20 +220,20 @@ P2INP &= ~BV(7);
 
   osal_start_reload_timer(zclApp_TaskID, APP_REPORT_EVT, APP_REPORT_DELAY);
   osal_start_reload_timer(zclApp_TaskID, APP_REQ_TIME_EVT, INIT_REQ_TIME_INTERVAL);
-  osal_start_reload_timer(zclApp_TaskID, HAL_KEY_EVENT, 100);
 }
 
 static void zclApp_HandleKeys(byte portAndAction, byte keyCode) 
 {
+  uint8 alarmBefore = zclApp_Alarm;
+
   LREP("keyCode =0x%x \r\n", keyCode);
-/*
-//  if ((keyCode & HAL_KEY_SW_1) || (portAndAction & HAL_KEY_RELEASE)){
+
   if (keyCode & HAL_KEY_SW_1){
     zclFactoryResetter_HandleKeys(portAndAction, keyCode);
     zclCommissioning_HandleKeys(portAndAction, keyCode);
   }
-*/  
-  if ((keyCode & HAL_KEY_SW_2) || (keyCode & HAL_KEY_SW_3) || (keyCode & HAL_KEY_SW_4)) {
+
+  if ((portAndAction & HAL_KEY_PRESS) && ((keyCode & HAL_KEY_SW_2) || (keyCode & HAL_KEY_SW_3) || (keyCode & HAL_KEY_SW_4))) {
     if (zclApp_Alarm & SS_IAS_ZONE_STATUS_ALARM1_ALARMED) {
       zclApp_Alarm = 0x0;//^= SS_IAS_ZONE_STATUS_ALARM1_ALARMED;
       zclApp_SendChangeNotification(WATER_LEAK_ENDPOINT, zclApp_Alarm);
@@ -257,32 +257,35 @@ static void zclApp_HandleKeys(byte portAndAction, byte keyCode)
   }
 
   // Leakage
-  if (keyCode & HAL_KEY_SW_5)
+  if ((portAndAction & HAL_KEY_PRESS) && (keyCode & HAL_KEY_SW_7))
     zclApp_Alarm |= SS_IAS_ZONE_STATUS_ALARM1_ALARMED;
   else
     if ((zclApp_Alarm & SS_IAS_ZONE_STATUS_ALARM1_ALARMED) && zclApp_Config.NoNeedButton) {
       zclApp_Alarm ^= SS_IAS_ZONE_STATUS_ALARM1_ALARMED;
     }
   // Empty
-  if (keyCode & HAL_KEY_SW_6)
+  if ((portAndAction & HAL_KEY_PRESS) && (keyCode & HAL_KEY_SW_8))
     zclApp_Alarm |= SS_IAS_ZONE_STATUS_ALARM2_ALARMED;
   else
     if (zclApp_Alarm & SS_IAS_ZONE_STATUS_ALARM2_ALARMED)
       zclApp_Alarm ^= SS_IAS_ZONE_STATUS_ALARM2_ALARMED;
-
   if (zclApp_Alarm & SS_IAS_ZONE_STATUS_ALARM1_ALARMED) {
-    for(uint8 pump = 0; pump < PUMPS; pump++ ){
-        zclApp_Pumps[pump] = FALSE;
-        zclApp_ApplyPump(pump, zclApp_Pumps[pump]);
-      }
+    if (!(alarmBefore & SS_IAS_ZONE_STATUS_ALARM1_ALARMED)) {
+      for(uint8 pump = 0; pump < PUMPS; pump++ ){
+          if (zclApp_Pumps[pump]) {
+            zclApp_Pumps[pump] = FALSE;
+            zclApp_ApplyPump(pump, zclApp_Pumps[pump]);
+          }
+        }
 
-    if (zclApp_Config.BeeperOnLeak) {
-      zclApp_Beeper = TRUE;
-      HalLedSet(HAL_LED_5, HAL_LED_MODE_ON);
-      zclApp_ReportCluster(BEEPER_ENDPOINT, GEN_ON_OFF);
+      if (zclApp_Config.BeeperOnLeak) {
+        zclApp_Beeper = TRUE;
+        HalLedSet(HAL_LED_5, HAL_LED_MODE_ON);
+        zclApp_ReportCluster(BEEPER_ENDPOINT, GEN_ON_OFF);
+      }
+      
+      zclGeneral_SendOnOff_CmdOn(zclApp_WaterLeakEP.EndPoint, &indirect_DstAddr, FALSE, bdb_getZCLFrameCounter());
     }
-    
-    zclGeneral_SendOnOff_CmdOn(zclApp_WaterLeakEP.EndPoint, &indirect_DstAddr, FALSE, bdb_getZCLFrameCounter());
   }
   else
     if (zclApp_Beeper && zclApp_Config.BeeperOnLeak && zclApp_Config.NoNeedButton) {
@@ -291,8 +294,8 @@ static void zclApp_HandleKeys(byte portAndAction, byte keyCode)
         HalLedSet(HAL_LED_5, HAL_LED_MODE_OFF);
       }
 
-    
-  zclApp_SendChangeNotification(WATER_LEAK_ENDPOINT, zclApp_Alarm);
+  if (alarmBefore != zclApp_Alarm)
+    zclApp_SendChangeNotification(WATER_LEAK_ENDPOINT, zclApp_Alarm);
   
 }
 
